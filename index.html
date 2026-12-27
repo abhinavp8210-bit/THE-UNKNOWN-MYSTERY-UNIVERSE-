@@ -240,3 +240,404 @@ const games=[
 ]}
 ];
 </script>
+<script>
+let total=0,completed=[],gameIndex=0,qIndex=0,earned=0;
+let answered=false,mode="quiz",flash=false,soundOn=true;
+let roomIndex=0,visited=[];
+
+try{
+ total=Number(localStorage.getItem("unknown21score"))||0;
+ completed=JSON.parse(localStorage.getItem("unknown21done")||"[]");
+ if(!Array.isArray(completed))completed=[];
+}catch(e){total=0;completed=[];}
+
+const el=id=>document.getElementById(id);
+
+function save(){
+ try{
+  localStorage.setItem("unknown21score",String(total));
+  localStorage.setItem("unknown21done",JSON.stringify(completed));
+ }catch(e){}
+ renderStats();
+}
+
+function renderStats(){
+ el("score").textContent=total;
+ el("level").textContent=Math.floor(total/100)+1;
+ el("done").textContent=completed.length+"/12";
+ renderAchievements();
+}
+
+function renderGrid(){
+ el("grid").innerHTML=games.map((g,i)=>`
+ <button class="card" onclick="startGame(${i})">
+ <span class="tag">5 PUZZLES</span>
+ <div class="ico">${g.icon}</div>
+ <h3>${g.name}</h3>
+ <p>${g.desc}</p>
+ <span class="play">${completed.includes(i)?"✓ COMPLETED · REPLAY":"▶ PLAY MISSION"}</span>
+ </button>`).join("");
+}
+
+function renderAchievements(){
+ const a=[
+ ["🎮","First Mission","Complete one game",completed.length>=1],
+ ["🕵️","Investigator","Complete three games",completed.length>=3],
+ ["🏆","Mystery Master","Complete six games",completed.length>=6],
+ ["👑","Legend","Complete all twelve games",completed.length>=12],
+ ["⭐","High Scorer","Earn 200 XP",total>=200],
+ ["💎","Elite Explorer","Earn 500 XP",total>=500]
+ ];
+ el("achievements").innerHTML=a.map(x=>`
+ <div class="achievement ${x[3]?"":"locked"}">
+ <div class="ico">${x[0]}</div>
+ <div><b>${x[1]} ${x[3]?"✓":"🔒"}</b><p>${x[2]}</p></div>
+ </div>`).join("");
+}
+
+function openScreen(){
+ el("screen").style.display="block";
+ document.body.style.overflow="hidden";
+}
+
+function closeGame(){
+ el("screen").style.display="none";
+ document.body.style.overflow="";
+}
+
+function startGame(i){
+ mode="quiz";
+ gameIndex=i;
+ qIndex=0;
+ earned=0;
+ el("quiz").style.display="block";
+ el("mansion").style.display="none";
+ el("result").style.display="none";
+ el("icon").textContent=games[i].icon;
+ el("name").textContent=games[i].name.toUpperCase();
+ openScreen();
+ showQuestion();
+}
+
+function showQuestion(){
+ answered=false;
+ const q=games[gameIndex].q[qIndex];
+ el("round").textContent="QUESTION "+(qIndex+1)+" / 5";
+ el("fill").style.width=(qIndex/5*100)+"%";
+ el("question").textContent=q[0];
+ el("hintline").textContent="Choose the correct answer";
+ el("feedback").textContent="";
+ el("answers").innerHTML=q.slice(1,5).map((v,j)=>`
+ <button class="answer" onclick="chooseAnswer(${j},this)">
+ ${String.fromCharCode(65+j)}. ${v}
+ </button>`).join("");
+ el("hintBtn").style.display="inline-block";
+ el("nextBtn").style.display="none";
+}
+
+function chooseAnswer(n,button){
+ if(answered)return;
+ answered=true;
+ const q=mode==="boss"?bossQuestions[qIndex]:games[gameIndex].q[qIndex];
+
+ [...el("answers").children].forEach((b,j)=>{
+  b.disabled=true;
+  if(j===q[5])b.classList.add("good");
+ });
+
+ if(n===q[5]){
+  earned+=20;
+  el("feedback").textContent="✓ CORRECT! +20 XP";
+  el("feedback").style.color="#45e3a0";
+  beep(650);
+ }else{
+  button.classList.add("bad");
+  el("feedback").textContent="✕ "+q[6];
+  el("feedback").style.color="#ff7185";
+  beep(170);
+ }
+
+ el("hintBtn").style.display="none";
+ el("nextBtn").style.display="block";
+ el("nextBtn").textContent=qIndex===4?"VIEW RESULTS →":"NEXT QUESTION →";
+}
+
+function showHint(){
+ const q=mode==="boss"?bossQuestions[qIndex]:games[gameIndex].q[qIndex];
+ el("feedback").textContent="💡 HINT: "+q[6];
+ el("feedback").style.color="#ffbf70";
+}
+
+function nextQuestion(){
+ qIndex++;
+ if(mode==="boss"){
+  if(qIndex<5)showBossQuestion();
+  else finishBoss();
+  return;
+ }
+ if(qIndex<5)showQuestion();
+ else finishGame();
+}
+
+function finishGame(){
+ el("quiz").style.display="none";
+ el("result").style.display="block";
+ el("fill").style.width="100%";
+ total+=earned;
+ if(!completed.includes(gameIndex))completed.push(gameIndex);
+ save();
+
+ el("result").innerHTML=`
+ <div class="big">${earned>=80?"🏆":"🔍"}</div>
+ <h2>${earned>=80?"MYSTERY MASTER!":"MISSION COMPLETE"}</h2>
+ <p>You completed ${games[gameIndex].name}.</p>
+ <div class="points">+${earned} XP</div>
+ <p>Correct answers: ${earned/20}/5<br>Total XP: ${total}</p>
+ <button class="btn" style="width:100%;margin-top:22px" onclick="closeGame()">BACK TO UNIVERSE</button>
+ <button class="hint" style="margin-top:12px" onclick="startGame(${gameIndex})">PLAY AGAIN</button>`;
+}
+
+function beep(f){
+ if(!soundOn)return;
+ try{
+  const c=new(window.AudioContext||window.webkitAudioContext)();
+  const o=c.createOscillator();
+  const g=c.createGain();
+  o.connect(g);
+  g.connect(c.destination);
+  o.frequency.value=f;
+  g.gain.value=.05;
+  o.start();
+  o.stop(c.currentTime+.12);
+  o.onended=()=>c.close();
+ }catch(e){}
+}
+
+/* FINAL BOSS */
+
+const bossQuestions=[
+ ["What has cities but no houses?","A map","A clock","A book","A key",0,"It shows places."],
+ ["What disappears when you say its name?","Silence","Light","Water","Time",0,"It is the absence of sound."],
+ ["What has branches but no fruit?","A bank","A tree","A river","A road",0,"Think of money."],
+ ["What can you break without touching it?","A promise","A glass","A plate","A window",0,"It is something you give."],
+ ["What comes at the end of EVERYTHING?","The letter G","The letter E","The letter T","The letter X",0,"Look at the letters."]
+];
+
+function startBoss(){
+ if(completed.length<6){
+  alert("🔒 BOSS LOCKED! Complete 6 missions first.");
+  return;
+ }
+ mode="boss";
+ qIndex=0;
+ earned=0;
+ el("quiz").style.display="block";
+ el("mansion").style.display="none";
+ el("result").style.display="none";
+ el("icon").textContent="👑";
+ el("name").textContent="FINAL BOSS";
+ openScreen();
+ showBossQuestion();
+}
+
+function showBossQuestion(){
+ answered=false;
+ const q=bossQuestions[qIndex];
+ el("round").textContent="BOSS QUESTION "+(qIndex+1)+" / 5";
+ el("fill").style.width=(qIndex/5*100)+"%";
+ el("question").textContent=q[0];
+ el("hintline").textContent="The final challenge begins!";
+ el("feedback").textContent="";
+ el("answers").innerHTML=q.slice(1,5).map((v,j)=>`
+ <button class="answer" onclick="chooseAnswer(${j},this)">
+ ${String.fromCharCode(65+j)}. ${v}
+ </button>`).join("");
+ el("hintBtn").style.display="inline-block";
+ el("nextBtn").style.display="none";
+}
+
+function finishBoss(){
+ el("quiz").style.display="none";
+ el("result").style.display="block";
+ el("fill").style.width="100%";
+ total+=earned;
+ save();
+
+ el("result").innerHTML=`
+ <div class="big">${earned>=80?"👑":"⚔️"}</div>
+ <h2>${earned>=80?"BOSS DEFEATED!":"CHALLENGE COMPLETE"}</h2>
+ <p>${earned>=80?"You conquered the Final Boss!":"The boss remains undefeated. Try again!"}</p>
+ <div class="points">+${earned} XP</div>
+ <p>Correct answers: ${earned/20}/5<br>Total XP: ${total}</p>
+ <button class="btn" style="width:100%;margin-top:22px" onclick="closeGame()">BACK TO UNIVERSE</button>
+ <button class="hint" style="margin-top:12px" onclick="startBoss()">RETRY BOSS</button>`;
+}
+
+/* HAUNTED MANSION */
+
+const rooms=[
+ {
+ title:"ENTRANCE HALL",emoji:"🏚️",
+ desc:"An old mansion stands before you. A strange note lies on the table.",
+ buttons:["Inspect the note","Open the cupboard"],
+ feedback:[
+  "The note says: Find the truth hidden behind the clock. 📝",
+  "You discover an old flashlight. 🔦"
+ ]
+ },
+ {
+ title:"DARK LIBRARY",emoji:"📚",
+ desc:"Dusty books cover the shelves. One book is glowing.",
+ buttons:["Open glowing book","Inspect bookshelf"],
+ feedback:[
+  "Inside the book is a drawing of a key. 🔑",
+  "A book slides aside, revealing a secret symbol."
+ ]
+ },
+ {
+ title:"MIRROR ROOM",emoji:"🪞",
+ desc:"A giant mirror reflects a room that looks different.",
+ buttons:["Touch the mirror","Look behind it"],
+ feedback:[
+  "The mirror shows a hidden symbol: ★",
+  "You find a small metal key."
+ ]
+ },
+ {
+ title:"CLOCK ROOM",emoji:"🕰️",
+ desc:"An enormous clock has stopped. Its hands point to twelve.",
+ buttons:["Inspect clock","Turn the clock hands"],
+ feedback:[
+  "Behind the clock is a hidden message.",
+  "A secret compartment opens. You find a clue!"
+ ]
+ },
+ {
+ title:"SECRET LAB",emoji:"🧪",
+ desc:"Old papers and mysterious bottles are scattered around.",
+ buttons:["Read the papers","Inspect the desk"],
+ feedback:[
+  "The papers mention a hidden basement.",
+  "A code is written underneath the desk."
+ ]
+ },
+ {
+ title:"UNDERGROUND ROOM",emoji:"🗝️",
+ desc:"A stone room contains a locked wooden chest.",
+ buttons:["Use the key","Inspect the chest"],
+ feedback:[
+  "The chest opens! Inside is a golden symbol. ✨",
+  "There is a keyhole and a strange number."
+ ]
+ },
+ {
+ title:"GHOST CHAMBER",emoji:"👻",
+ desc:"A strange shadow appears near the far wall.",
+ buttons:["Inspect the shadow","Check the wall"],
+ feedback:[
+  "It disappears, leaving behind a final clue.",
+  "A hidden door slowly becomes visible."
+ ]
+ },
+ {
+ title:"FINAL DOOR",emoji:"🚪",
+ desc:"You have reached the final door. A mystery awaits.",
+ buttons:["Enter the final code","Inspect the door"],
+ feedback:[
+  "The door opens! You solved the mansion mystery! 🏆",
+  "The door has a symbol matching your earlier clues."
+ ]
+ }
+];
+
+function startMansion(){
+ mode="mansion";
+ roomIndex=0;
+ visited=[];
+ flash=false;
+ el("quiz").style.display="none";
+ el("result").style.display="none";
+ el("mansion").style.display="block";
+ el("flashState").textContent="OFF";
+ el("soundState").textContent=soundOn?"ON":"OFF";
+ openScreen();
+ showRoom();
+}
+
+function showRoom(){
+ const r=rooms[roomIndex];
+ el("roomTitle").textContent=r.title;
+ el("roomEmoji").textContent=flash?"🔦 "+r.emoji:r.emoji;
+ el("roomDesc").textContent=r.desc;
+ el("mansionFeedback").textContent="";
+ el("round").textContent="ROOM "+(roomIndex+1)+" / 8";
+ el("fill").style.width=(roomIndex/8*100)+"%";
+
+ el("roomButtons").innerHTML=r.buttons.map((b,i)=>`
+ <button onclick="roomAction(${i})">${b}</button>`).join("");
+
+ if(roomIndex>0){
+  el("roomButtons").innerHTML+=`<button onclick="previousRoom()">← PREVIOUS ROOM</button>`;
+ }
+ if(roomIndex<7){
+  el("roomButtons").innerHTML+=`<button onclick="nextRoom()">NEXT ROOM →</button>`;
+ }
+}
+
+function roomAction(i){
+ const r=rooms[roomIndex];
+ el("mansionFeedback").textContent=r.feedback[i];
+ visited.push(roomIndex+"-"+i);
+ beep(400);
+ if(roomIndex===7&&i===0){
+  setTimeout(finishMansion,400);
+ }
+}
+
+function nextRoom(){
+ if(roomIndex<7){
+  roomIndex++;
+  showRoom();
+ }
+}
+
+function previousRoom(){
+ if(roomIndex>0){
+  roomIndex--;
+  showRoom();
+ }
+}
+
+function toggleFlash(){
+ flash=!flash;
+ el("flashState").textContent=flash?"ON":"OFF";
+ el("roomEmoji").textContent=flash?"🔦 "+rooms[roomIndex].emoji:rooms[roomIndex].emoji;
+}
+
+function toggleSound(){
+ soundOn=!soundOn;
+ el("soundState").textContent=soundOn?"ON":"OFF";
+}
+
+function finishMansion(){
+ total+=100;
+ save();
+ el("mansion").style.display="none";
+ el("result").style.display="block";
+ el("fill").style.width="100%";
+ el("result").innerHTML=`
+ <div class="big">🏆</div>
+ <h2>MANSION COMPLETED!</h2>
+ <p>You explored all eight rooms and reached the final door.</p>
+ <div class="points">+100 XP</div>
+ <p>Total XP: ${total}</p>
+ <button class="btn" style="width:100%;margin-top:22px" onclick="closeGame()">BACK TO UNIVERSE</button>`;
+}
+
+/* START WEBSITE */
+
+renderGrid();
+renderStats();
+</script>
+</body>
+</html>
