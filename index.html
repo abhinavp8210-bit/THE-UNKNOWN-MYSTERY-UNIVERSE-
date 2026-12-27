@@ -1,1 +1,348 @@
-r
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080609">
+<title>THE UNKNOWN 2.0</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080609;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+button{cursor:pointer;font:inherit}
+:root{--r:#f02d4d;--p:#1a1119;--muted:#aa9ca8}
+header{position:sticky;top:0;z-index:10;text-align:center;padding:17px;background:#09070aee;backdrop-filter:blur(15px);border-bottom:1px solid #ffffff18}
+.logo{font-size:clamp(27px,7vw,42px);font-weight:1000;letter-spacing:4px}
+.logo span{color:var(--r);text-shadow:0 0 20px var(--r)}
+.sub{font-size:9px;letter-spacing:5px;color:#a99ba6;margin-top:6px}
+.stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:13px}
+.stat{padding:8px 12px;border:1px solid #ffffff20;background:#211720;border-radius:30px;font-size:11px}
+.stat b{color:#ff6379}
+.hero{text-align:center;padding:45px 15px 35px;background:radial-gradient(ellipse at 50% 20%,#71182b55,transparent 65%)}
+.hero small{letter-spacing:5px;color:#ff526b}
+.hero h1{font-size:clamp(36px,9vw,66px);line-height:1.05;margin:18px 0}
+.hero h1 span{color:var(--r)}
+.hero p{color:#b7aab4;font-size:13px;line-height:1.8;max-width:440px;margin:auto}
+.btn{background:linear-gradient(110deg,#a80e2b,#f02d4d);border:0;color:white;border-radius:9px;padding:14px 20px;font-weight:bold}
+.hero .btn{margin-top:23px}
+.section{max-width:1050px;padding:18px 15px;margin:auto}
+.heading{font-size:18px;margin:12px 0 17px;border-left:4px solid var(--r);padding-left:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.card{background:linear-gradient(145deg,#261823,#110e13);border:1px solid #ffffff19;border-radius:14px;padding:16px 13px;min-height:155px;position:relative;transition:.2s}
+.card:active{transform:scale(.97)}
+.card:hover{border-color:#ef3655;box-shadow:0 0 18px #e32c4825}
+.card .ico{font-size:31px;margin-bottom:12px}
+.card h3{font-size:14px;margin-bottom:8px}
+.card p{font-size:11px;color:var(--muted);line-height:1.5}
+.card .play{font-size:10px;color:#ff6077;display:block;margin-top:12px;font-weight:bold}
+.card .tag{position:absolute;right:10px;top:11px;color:#ff778a;font-size:9px}
+.wide{background:linear-gradient(120deg,#30131f,#171019);border:1px solid #8f263c;border-radius:15px;padding:19px;margin:12px 0}
+.wide h3{margin-bottom:8px}
+.wide p{font-size:12px;color:#b7aab4;line-height:1.7}
+.wide button{margin-top:13px}
+.achievement{display:flex;align-items:center;gap:13px;background:#1b151c;border:1px solid #ffffff16;border-radius:12px;padding:13px;margin-bottom:9px}
+.achievement .ico{font-size:27px}
+.achievement p{font-size:11px;color:var(--muted);margin-top:4px}
+.locked{opacity:.4}
+footer{text-align:center;padding:30px;color:#756875;font-size:10px;letter-spacing:2px}
+#screen{display:none;position:fixed;inset:0;z-index:30;background:#09070a;overflow-y:auto;padding:14px}
+.box{max-width:570px;margin:20px auto;background:linear-gradient(145deg,#241721,#100d12);border:1px solid #ffffff22;border-radius:17px;padding:20px;min-height:400px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:12px;color:#c0b2bc}
+.close{background:#291b24;color:white;border:1px solid #ffffff33;border-radius:7px;padding:9px 13px}
+.progress{height:5px;background:#39232d;border-radius:10px;margin-bottom:22px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--r);transition:.3s}
+.gameicon{text-align:center;font-size:52px;margin:12px}
+.gamename{text-align:center;color:#ff6178;font-size:10px;letter-spacing:4px}
+.question{text-align:center;font-size:20px;line-height:1.5;margin:22px 0}
+.hinttext{text-align:center;font-size:12px;color:#b5a9b2;margin-bottom:15px}
+.answers{display:grid;gap:10px}
+.answer{background:#251a24;color:white;border:1px solid #ffffff20;border-radius:10px;text-align:left;padding:15px;font-size:14px}
+.answer:hover{border-color:var(--r)}
+.answer.good{border-color:#42d99a;background:#123126}
+.answer.bad{border-color:#f34b62;background:#391720}
+.answer:disabled{cursor:default}
+.feedback{text-align:center;margin:17px 0;min-height:20px;font-size:13px}
+.hint{background:transparent;border:1px solid #bd455b;color:#ff8394;padding:10px 15px;border-radius:8px;font-size:12px}
+.next{width:100%;margin-top:12px;display:none}
+.result{text-align:center;padding:20px 0}
+.result .big{font-size:65px}
+.result h2{margin:12px}
+.result p{font-size:13px;color:#b9abb5;line-height:1.7}
+.result .points{font-size:37px;color:#ff5b73;margin:17px}
+#explore{display:none}
+.room{background:radial-gradient(ellipse at 50% 45%,#50303a,#120d14 70%);border:1px solid #ffffff22;border-radius:13px;padding:20px 10px;text-align:center;min-height:250px;position:relative;overflow:hidden}
+.room:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 15%,#0009 100%)}
+.roomtitle{font-size:12px;color:#ff8798;letter-spacing:3px;margin-bottom:20px}
+.roomemoji{font-size:65px;margin:20px}
+.roomdesc{font-size:12px;color:#d0c1cc;line-height:1.7}
+.roombuttons{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:17px}
+.roombuttons button{background:#271b26;border:1px solid #ffffff26;color:white;border-radius:9px;padding:13px 6px;font-size:12px}
+.roombuttons button:active{background:#6b1b30}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+.tools button{background:#251a24;border:1px solid #ffffff22;color:#ffb6c0;padding:10px;border-radius:8px;font-size:11px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">THE <span>UNKNOWN</span></div>
+ <div class="sub">MYSTERY UNIVERSE 2.0</div>
+ <div class="stats">
+  <div class="stat">⭐ LEVEL <b id="level">1</b></div>
+  <div class="stat">🏆 <b id="score">0</b> XP</div>
+  <div class="stat">🎮 <b id="done">0</b>/12</div>
+ </div>
+</header>
+
+<section class="hero">
+ <small>THE DARKNESS IS WAITING</small>
+ <h1>ENTER THE<br><span>UNKNOWN</span></h1>
+ <p>12 mystery games. A haunted mansion. Hidden secrets. Endless puzzles. Your adventure starts here.</p>
+ <button class="btn" onclick="document.getElementById('missions').scrollIntoView({behavior:'smooth'})">START YOUR JOURNEY ↓</button>
+</section>
+
+<section class="section" id="missions">
+ <h2 class="heading">🎮 MYSTERY MISSIONS</h2>
+ <div class="grid" id="grid"></div>
+ <div class="wide">
+  <h3>🏚️ HAUNTED MANSION EXPLORER</h3>
+  <p>Explore different rooms, discover clues, find secret objects and unlock the mansion mystery.</p>
+  <button class="btn" onclick="startExplore()">ENTER MANSION →</button>
+ </div>
+ <div class="wide">
+  <h3>👑 FINAL BOSS MYSTERY</h3>
+  <p>Five difficult riddles stand between you and the final mystery. Unlock this challenge by completing any 6 missions.</p>
+  <button class="btn" onclick="startBoss()">CHALLENGE BOSS →</button>
+ </div>
+</section>
+
+<section class="section">
+ <h2 class="heading">🏆 ACHIEVEMENTS</h2>
+ <div id="achievements"></div>
+</section>
+
+<footer>THE UNKNOWN · MYSTERY UNIVERSE<br><br>EXPLORE THE UNEXPLAINED</footer>
+
+<div id="screen">
+ <div class="box">
+  <div class="top">
+   <span id="round">MISSION</span>
+   <button class="close" onclick="closeScreen()">✕ EXIT</button>
+  </div>
+  <div class="progress"><div class="fill" id="fill"></div></div>
+  <div id="quiz">
+   <div class="gameicon" id="icon">🔍</div>
+   <div class="gamename" id="name">MYSTERY</div>
+   <div class="question" id="question"></div>
+   <div class="hinttext" id="hintline">Choose the correct answer</div>
+   <div class="answers" id="answers"></div>
+   <div class="feedback" id="feedback"></div>
+   <button class="hint" id="hintBtn" onclick="giveHint()">💡 GET A HINT</button>
+   <button class="btn next" id="nextBtn" onclick="next()">NEXT →</button>
+  </div>
+  <div class="result" id="result" style="display:none"></div>
+  <div id="explore">
+   <div class="gamename">THE ABANDONED MANSION</div>
+   <div class="room">
+    <div class="roomtitle" id="roomTitle">ENTRANCE HALL</div>
+    <div class="roomemoji" id="roomEmoji">🏚️</div>
+    <div class="roomdesc" id="roomDesc">A mysterious mansion stands before you.</div>
+   </div>
+   <div class="tools">
+    <button onclick="toggleFlash()">🔦 FLASHLIGHT: <span id="flashState">OFF</span></button>
+    <button onclick="toggleSound()">🔊 SOUND: <span id="soundState">ON</span></button>
+   </div>
+   <div class="roombuttons" id="roomButtons"></div>
+   <div class="feedback" id="exploreFeedback"></div>
+  </div>
+ </div>
+</div>
+
+<script>
+const missions=[
+{icon:"🏚️",name:"Haunted Mansion",desc:"Solve the mansion's secrets.",q:[
+["What opens a locked door?","A key","A map","A candle","A mirror",0,"A key opens locks."],
+["What should you look for if footprints end at a wall?","A hidden passage","A flying person","A ghost immediately","Nothing",0,"Inspect the wall."],
+["Which object helps illuminate a dark room?","A torch","A pillow","A book","A cup",0,"It produces light."],
+["What is a useful first step in a mystery?","Observe clues","Guess wildly","Ignore evidence","Run away",0,"Look carefully."],
+["A map shows a hidden room. What next?","Search for its entrance","Burn the map","Forget it","Close your eyes",0,"Use the map as a guide."]]},
+{icon:"🚪",name:"Escape Room",desc:"Crack codes and escape.",q:[
+["2,4,8,16,?","32","24","20","18",0,"Double each time."],
+["Triangle, square, pentagon: sides?","3-4-5","4-3-5","5-4-3","3-5-4",0,"Count each shape."],
+["What has keys but no locks?","Piano","Door","Box","Car",0,"It makes music."],
+["What is 10 minus half of 10?","5","0","10","15",2,"Half of ten is five; ten minus five."],
+["What comes once in a minute and twice in a moment?","M","O","T","E",0,"Look at the letters."]]},
+{icon:"🔎",name:"Detective Case",desc:"Investigate clues.",q:[
+["Which is strongest evidence?","A dated recording","A rumour","A guess","A vague memory",0,"Checkable evidence."],
+["A witness changes their story. What should you do?","Verify other evidence","Accuse immediately","Ignore everyone","End the case",0,"Cross-check facts."],
+["What tool magnifies small details?","Magnifying glass","Compass","Clock","Spoon",0,"It enlarges details."],
+["A missing item is found. What next?","Check the timeline","Accuse someone","Destroy clues","Stop thinking",0,"The timeline matters."],
+["Who solves a case using evidence?","Detective","Chef","Pilot","Singer",0,"Investigators examine evidence."]]},
+{icon:"🌲",name:"Dark Forest",desc:"Navigate a mysterious forest.",q:[
+["What can show direction in daytime?","Sun","A stone","A leaf","A cloud",0,"Observe the sun."],
+["You find a trail marker. What should you do?","Read it carefully","Destroy it","Ignore it","Run blindly",0,"It may provide guidance."],
+["What is a compass used for?","Direction","Temperature","Time","Sound",0,"It shows direction."],
+["Which animal is nocturnal?","Owl","Eagle","Chicken","Parrot",0,"Owls are often active at night."],
+["You hear a strange sound. What is sensible?","Observe from a safe place","Run blindly","Ignore safety","Follow it immediately",0,"Stay calm and assess."]]},
+{icon:"🧠",name:"Mind Mystery",desc:"Tricky brain challenges.",q:[
+["Four corners, one cat in each. How many cats?","4","8","12","16",0,"One per corner."],
+["What travels around the world while staying in one corner?","Stamp","Car","Bird","Cloud",0,"A stamp on a letter."],
+["What gets wetter while drying?","Towel","Book","Clock","Stone",0,"Think bathroom."],
+["What has a face and hands but no arms?","Clock","Mirror","Doll","Statue",0,"It tells time."],
+["Which month has 28 days?","All months","February only","January only","None",0,"Every month has at least 28 days."]]},
+{icon:"❓",name:"Horror Quiz",desc:"Test your mystery knowledge.",q:[
+["Which sense detects sound?","Hearing","Sight","Taste","Touch",0,"Your ears."],
+["What is a mystery?","Something unexplained","A solved puzzle","A meal","A calendar",0,"It needs investigation."],
+["What creates an echo?","Reflected sound","A shadow","A light","A smell",0,"Sound bounces back."],
+["Which is a source of light?","Lantern","Pillow","Stone","Book",0,"It emits light."],
+["What is suspense?","Feeling of uncertainty","A type of food","A map","A colour",0,"Waiting to discover what happens."]]},
+{icon:"👁️",name:"Find The Object",desc:"Spot the hidden patterns.",q:[
+["Which word differs? APPLE, APPLE, ORANGE, APPLE","ORANGE","APPLE","APPLE","APPLE",0,"Different fruit."],
+["Which number repeats? 12,18,24,18,30","18","12","24","30",0,"Scan again."],
+["Which is not furniture?","Banana","Chair","Table","Sofa",0,"It is a fruit."],
+["Which symbol differs? ★ ★ ☆ ★","Third","First","Second","Fourth",0,"Look at the shape."],
+["Which is largest?","100","10","50","9",0,"Compare the numbers."]]},
+{icon:"🔐",name:"Secret Code",desc:"Decode secret messages.",q:[
+["A=1, B=2, C=3. CAT = ?","3-1-20","2-1-20","3-2-20","3-1-19",0,"Alphabet positions."],
+["If A becomes B, CAT becomes?","DBU","DBT","CBU","EBU",0,"Move each letter one step."],
+["What is the next letter? A,C,E,G,?","I","H","J","K",0,"Skip one letter each time."],
+["Reverse the word STAR.","RATS","ARTS","TSAR","SART",0,"Read backwards."],
+["A code is 2,4,6,8,?","10","9","12","11",0,"Add two."]]},
+{icon:"🧭",name:"Survival Logic",desc:"Make smart adventure choices.",q:[
+["You are lost on a trail. First step?","Stay calm and assess","Run randomly","Hide the map","Ignore signs",0,"Calm decisions help."],
+["Which helps with navigation?","Map and compass","Pillow","Spoon","Mirror only",0,"Both provide information."],
+["A storm begins in a fictional adventure. Best choice?","Find safe shelter","Stand under a tall tree","Ignore it","Climb higher",0,"Prioritise safety."],
+["You find a warning sign. What do you do?","Read and respect it","Ignore it","Remove it","Guess its meaning",0,"Warnings matter."],
+["What is most useful in a puzzle adventure?","Careful observation","Random guessing","Ignoring clues","Rushing",0,"Notice details."]]},
+{icon:"📖",name:"Story Choices",desc:"Choose your own mystery story.",q:[
+["You find an old letter. What next?","Study its symbols","Throw it away","Ignore it","Tear it up",0,"The symbols are clues."],
+["A stranger offers a mysterious clue. What should you do?","Ask for context","Trust blindly","Destroy it","Walk away without thinking",0,"Gather information."],
+["You find two matching symbols. What might they indicate?","A connection","A random event","A finished story","Nothing ever",0,"Compare the clues."],
+["The final door has a puzzle. What helps?","Collected clues","Random choice","Guessing","Ignoring it",0,"Recall earlier evidence."],
+["You discover the secret. What next?","Review all evidence","Forget everything","Ignore the ending","Start guessing",0,"Connect the story."]]},
+{icon:"🧩",name:"Memory Challenge",desc:"Remember patterns and numbers.",q:[
+["Remember 🔴 🔵 🟢. What was second?","🔵","🔴","🟢","🟡",0,"Blue was in the middle."],
+["4,7,2,9. Last number?","9","4","7","2",0,"Recall the final digit."],
+["MOON, STAR, CLOUD. First word?","MOON","STAR","CLOUD","SUN",0,"Recall the beginning."],
+["1,3,5,7. What was second?","3","1","5","7",0,"Second position."],
+["Remember CAT, DOG, FOX. Which was last?","FOX","CAT","DOG","OWL",0,"Recall the final word."]]},
+{icon:"🎲",name:"Random Mystery",desc:"Surprise riddles and puzzles.",q:[
+["What has a neck but no head?","Bottle","Person","Bird","Tree",0,"Think of a container."],
+["What has many teeth but cannot bite?","Comb","Tiger","Shark","Wolf",0,"Used for hair."],
+["What can fill a room but takes no space?","Light","Water","Chair","Table",0,"It illuminates."],
+["What goes up but never comes down?","Age","Balloon","Lift","Smoke",0,"Everyone experiences it."],
+["What has one eye but cannot see?","Needle","Cat","Camera","Robot",0,"Used for sewing."]]}
+];
+
+let total=Number(localStorage.getItem("unknown2score")||0);
+let done=JSON.parse(localStorage.getItem("unknown2done")||"[]");
+let current=0,index=0,points=0,answered=false,mode="quiz";
+let room=0,flash=false,soundOn=true,visited=[];
+const $=id=>document.getElementById(id);
+
+function save(){
+ localStorage.setItem("unknown2score",total);
+ localStorage.setItem("unknown2done",JSON.stringify(done));
+ update();
+}
+function update(){
+ $("score").textContent=total;
+ $("level").textContent=Math.floor(total/100)+1;
+ $("done").textContent=done.length;
+ renderGrid();renderAchievements();
+}
+function renderGrid(){
+ $("grid").innerHTML=missions.map((g,i)=>`
+ <div class="card" onclick="start(${i})">
+ <span class="tag">${g.q.length} PUZZLES</span>
+ <div class="ico">${g.icon}</div>
+ <h3>${g.name}</h3><p>${g.desc}</p>
+ <span class="play">${done.includes(i)?"✓ COMPLETED · REPLAY":"▶ START MISSION"}</span>
+ </div>`).join("");
+}
+function renderAchievements(){
+ let list=[
+ ["🎮","First Mission","Complete one game",done.length>=1],
+ ["🕵️","Investigator","Complete three games",done.length>=3],
+ ["🏆","Mystery Master","Complete six games",done.length>=6],
+ ["👑","Legend","Complete all twelve games",done.length>=12],
+ ["⭐","High Scorer","Earn 200 XP",total>=200],
+ ["💎","Elite Explorer","Earn 500 XP",total>=500]
+ ];
+ $("achievements").innerHTML=list.map(a=>`
+ <div class="achievement ${a[3]?"":"locked"}">
+ <div class="ico">${a[0]}</div><div><b>${a[1]} ${a[3]?"✓":"🔒"}</b><p>${a[2]}</p></div>
+ </div>`).join("");
+}
+function openScreen(){
+ $("screen").style.display="block";
+}
+function closeScreen(){
+ $("screen").style.display="none";
+}
+function start(i){
+ mode="quiz";current=i;index=0;points=0;
+ openScreen();$("quiz").style.display="block";$("explore").style.display="none";$("result").style.display="none";
+ $("icon").textContent=missions[i].icon;
+ $("name").textContent=missions[i].name.toUpperCase();
+ showQuestion();
+}
+function showQuestion(){
+ answered=false;
+ let q=missions[current].q[index];
+ $("round").textContent="QUESTION "+(index+1)+" / 5";
+ $("fill").style.width=(index/5*100)+"%";
+ $("question").textContent=q[0];
+ $("hintline").textContent="Choose your answer";
+ $("feedback").textContent="";
+ $("answers").innerHTML=q.slice(1,5).map((v,j)=>`
+ <button class="answer" onclick="answer(${j},this)">${String.fromCharCode(65+j)}. ${v}</button>`).join("");
+ $("hintBtn").style.display="inline-block";$("nextBtn").style.display="none";
+}
+function answer(n,btn){
+ if(answered)return;
+ answered=true;
+ let q=missions[current].q[index];
+ [...$("answers").children].forEach((b,j)=>{
+  b.disabled=true;if(j===q[5])b.classList.add("good");
+ });
+ if(n===q[5]){
+  points+=20;$("feedback").textContent="✓ CORRECT! +20 XP";$("feedback").style.color="#49e6a0";beep(650);
+ }else{
+  btn.classList.add("bad");$("feedback").textContent="✕ "+q[6];$("feedback").style.color="#ff7182";beep(160);
+ }
+ $("hintBtn").style.display="none";
+ $("nextBtn").style.display="block";
+ $("nextBtn").textContent=index===4?"VIEW RESULTS →":"NEXT QUESTION →";
+}
+function giveHint(){
+ let q=missions[current].q[index];
+ $("feedback").textContent="💡 HINT: "+q[6];
+ $("feedback").style.color="#ffbf70";
+}
+function next(){
+ index++;
+ if(index<5){showQuestion();return;}
+ finish();
+}
+function finish(){
+ $("quiz").style.display="none";$("result").style.display="block";
+ $("fill").style.width="100%";
+ total+=points;
+ if(!done.includes(current))done.push(current);
+ save();
+ $("result").innerHTML=`
+ <div class="big">${points>=80?"🏆":"🔍"}</div>
+ <h2>${points>=80?"MYSTERY MASTER!":"MISSION COMPLETE"}</h2>
+ <p>You finished ${missions[current].name}.</p>
+ <div class="points">+${points} XP</div>
+ <p>Correct answers: ${points/20}/5<br>Total XP: ${total}</p>
+ <button class="btn" style="width:100%;margin-top:25px" onclick="closeScreen()">BACK TO UNIVERSE</button>
+ <button class="hint" style="margin-top:12px" onclick="start(${current})">PLAY AGAIN</button>`;
+}
+function beep(f){
+ if(!soundOn)return;
+ try{
+  let c=new(window.AudioContext||window.webkitAudioContext)();
+  let o=c.createOscillator(),g=c.createGain();
+  o.connect(g);g.connect(c.destinatio
