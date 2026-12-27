@@ -150,3 +150,93 @@ footer{text-align:center;color:#786d78;padding:30px 10px;font-size:10px;letter-s
   </div>
  </div>
 </div>
+<script>
+"use strict";
+
+const games=[
+{icon:"🏚️",name:"Haunted Mansion",desc:"Explore rooms and solve mansion secrets.",q:[
+["What opens a locked door?","A key","A map","A candle","A mirror",0,"A key opens a lock."],
+["Footprints end at a wall. What should you inspect?","A hidden passage","The ceiling","A random box","The window only",0,"Look closely at the wall."],
+["Which object illuminates a dark room?","A torch","A pillow","A book","A cup",0,"It produces light."],
+["What is a useful first step in a mystery?","Observe clues","Guess wildly","Ignore evidence","Run away",0,"Look carefully."],
+["A map shows a hidden room. What next?","Search for its entrance","Burn the map","Forget it","Close your eyes",0,"Use the map as a guide."]
+]},
+{icon:"🚪",name:"Escape Room",desc:"Crack codes and unlock tricky doors.",q:[
+["2, 4, 8, 16, ?","32","24","20","18",0,"Double each number."],
+["Triangle, square, pentagon: sides?","3-4-5","4-3-5","5-4-3","3-5-4",0,"Count each shape."],
+["What has keys but no locks?","Piano","Door","Box","Car",0,"It makes music."],
+["What is 10 minus half of 10?","5","0","10","15",0,"Half of ten is five."],
+["What comes once in a minute and twice in a moment?","M","O","T","E",0,"Look at the letters."]
+]},
+{icon:"🔎",name:"Detective Case",desc:"Investigate clues and solve a case.",q:[
+["Which is strongest evidence?","A dated recording","A rumour","A guess","A vague memory",0,"Checkable evidence."],
+["A witness changes their story. What next?","Verify other evidence","Accuse immediately","Ignore everyone","End the case",0,"Cross-check facts."],
+["What tool magnifies small details?","Magnifying glass","Compass","Clock","Spoon",0,"It enlarges details."],
+["A missing item is found. What next?","Check the timeline","Accuse someone","Destroy clues","Stop thinking",0,"The timeline matters."],
+["Who solves a case using evidence?","Detective","Chef","Pilot","Singer",0,"Investigators examine evidence."]
+]},
+{icon:"🌲",name:"Dark Forest",desc:"Navigate a mysterious forest with logic.",q:[
+["What can help show direction in daytime?","The sun","A stone","A leaf","A cloud",0,"Observe the sun."],
+["You find a trail marker. What should you do?","Read it carefully","Destroy it","Ignore it","Run blindly",0,"It may provide guidance."],
+["What is a compass used for?","Direction","Temperature","Time","Sound",0,"It shows direction."],
+["Which animal is often nocturnal?","Owl","Chicken","Parrot","Cow",0,"Owls are active at night."],
+["You hear a strange sound. What is sensible?","Observe from a safe place","Run blindly","Ignore safety","Follow it immediately",0,"Stay calm and assess."]
+]},
+{icon:"🧠",name:"Mind Mystery",desc:"Challenge your brain with tricky riddles.",q:[
+["Four corners, one cat in each. How many cats?","4","8","12","16",0,"One per corner."],
+["What travels around the world while staying in one corner?","A stamp","A car","A bird","A cloud",0,"A stamp on a letter."],
+["What gets wetter while drying?","A towel","A book","A clock","A stone",0,"Think bathroom."],
+["What has a face and hands but no arms?","A clock","A mirror","A doll","A statue",0,"It tells time."],
+["Which month has 28 days?","All months","February only","January only","None",0,"Every month has at least 28 days."]
+]},
+{icon:"❓",name:"Horror Quiz",desc:"Test your mystery and observation knowledge.",q:[
+["Which sense detects sound?","Hearing","Sight","Taste","Touch",0,"Your ears."],
+["What is a mystery?","Something unexplained","A solved puzzle","A meal","A calendar",0,"It needs investigation."],
+["What creates an echo?","Reflected sound","A shadow","A light","A smell",0,"Sound bounces back."],
+["Which is a source of light?","Lantern","Pillow","Stone","Book",0,"It emits light."],
+["What is suspense?","Uncertainty about what happens next","A type of food","A map","A colour",0,"Waiting to discover what happens."]
+]},
+{icon:"👁️",name:"Find The Object",desc:"Spot hidden patterns and different objects.",q:[
+["Which word differs: APPLE, APPLE, ORANGE, APPLE?","ORANGE","APPLE","APPLE","APPLE",0,"Different fruit."],
+["Which number repeats: 12, 18, 24, 18, 30?","18","12","24","30",0,"Scan again."],
+["Which is not furniture?","Banana","Chair","Table","Sofa",0,"It is a fruit."],
+["Which symbol differs: ★ ★ ☆ ★?","Third","First","Second","Fourth",0,"Look at the shape."],
+["Which number is largest?","100","10","50","9",0,"Compare the numbers."]
+]},
+{icon:"🔐",name:"Secret Code",desc:"Decode secret messages and patterns.",q:[
+["A=1, B=2, C=3. CAT = ?","3-1-20","2-1-20","3-2-20","3-1-19",0,"Alphabet positions."],
+["If each letter moves one step forward, CAT becomes?","DBU","DBT","CBU","EBU",0,"Move each letter one step."],
+["Next letter: A, C, E, G, ?","I","H","J","K",0,"Skip one letter each time."],
+["Reverse the word STAR.","RATS","ARTS","TSAR","SART",0,"Read backwards."],
+["A code is 2, 4, 6, 8, ?","10","9","12","11",0,"Add two."]
+]},
+{icon:"🧭",name:"Survival Logic",desc:"Make smart choices in fictional adventures.",q:[
+["You are lost on a trail. First step?","Stay calm and assess","Run randomly","Hide the map","Ignore signs",0,"Calm decisions help."],
+["Which helps with navigation?","Map and compass","Pillow","Spoon","Mirror only",0,"Both provide information."],
+["A storm begins in a fictional adventure. Best choice?","Find safe shelter","Stand under a tall tree","Ignore it","Climb higher",0,"Prioritise safety."],
+["You find a warning sign. What do you do?","Read and respect it","Ignore it","Remove it","Guess its meaning",0,"Warnings matter."],
+["What is most useful in a puzzle adventure?","Careful observation","Random guessing","Ignoring clues","Rushing",0,"Notice details."]
+]},
+{icon:"📖",name:"Story Choices",desc:"Follow a story and make mystery decisions.",q:[
+["You find an old letter. What next?","Study its symbols","Throw it away","Ignore it","Tear it up",0,"The symbols are clues."],
+["A stranger offers a mysterious clue. What should you do?","Ask for context","Trust blindly","Destroy it","Walk away without thinking",0,"Gather information."],
+["You find two matching symbols. What might they indicate?","A connection","A random event","A finished story","Nothing",0,"Compare the clues."],
+["The final door has a puzzle. What helps?","Collected clues","Random choice","Guessing","Ignoring it",0,"Recall earlier evidence."],
+["You discover the secret. What next?","Review all evidence","Forget everything","Ignore the ending","Start guessing",0,"Connect the story."]
+]},
+{icon:"🧩",name:"Memory Challenge",desc:"Remember patterns, words and numbers.",q:[
+["Remember 🔴 🔵 🟢. What was second?","🔵","🔴","🟢","🟡",0,"Blue was in the middle."],
+["4, 7, 2, 9. Last number?","9","4","7","2",0,"Recall the final digit."],
+["MOON, STAR, CLOUD. First word?","MOON","STAR","CLOUD","SUN",0,"Recall the beginning."],
+["1, 3, 5, 7. What was second?","3","1","5","7",0,"Second position."],
+["CAT, DOG, FOX. Which was last?","FOX","CAT","DOG","OWL",0,"Recall the final word."]
+]},
+{icon:"🎲",name:"Random Mystery",desc:"Surprise riddles and brain teasers.",q:[
+["What has a neck but no head?","Bottle","Person","Bird","Tree",0,"Think of a container."],
+["What has many teeth but cannot bite?","Comb","Tiger","Shark","Wolf",0,"Used for hair."],
+["What can fill a room but takes no space?","Light","Water","Chair","Table",0,"It illuminates."],
+["What goes up but never comes down?","Age","Balloon","Lift","Smoke",0,"Everyone experiences it."],
+["What has one eye but cannot see?","Needle","Cat","Camera","Robot",0,"Used for sewing."]
+]}
+];
+</script>
