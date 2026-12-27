@@ -1,1 +1,152 @@
-t
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080609">
+<title>THE UNKNOWN — Mystery Universe</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#ed2948;--panel:#19121a;--muted:#b8aab6}
+body{background:#080609;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;text-align:center;padding:17px 12px;background:#09070aee;backdrop-filter:blur(12px);border-bottom:1px solid #ffffff18}
+.logo{font-size:clamp(27px,7vw,42px);font-weight:900;letter-spacing:4px}
+.logo span{color:var(--red);text-shadow:0 0 18px #ed2948}
+.sub{font-size:9px;letter-spacing:4px;color:#aa9daa;margin-top:5px}
+.stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat{background:#211821;border:1px solid #ffffff18;padding:8px 12px;border-radius:30px;font-size:11px}
+.stat b{color:#ff647b}
+.hero{text-align:center;padding:40px 16px 30px;background:radial-gradient(ellipse at 50% 10%,#6d142755,transparent 68%)}
+.hero small{color:#ff647b;letter-spacing:4px;font-size:10px}
+.hero h1{font-size:clamp(36px,9vw,62px);line-height:1.04;margin:17px 0}
+.hero h1 span{color:var(--red)}
+.hero p{max-width:450px;margin:auto;color:#b9aeb8;font-size:13px;line-height:1.7}
+.btn{border:0;border-radius:9px;padding:13px 19px;color:#fff;font-weight:bold;background:linear-gradient(110deg,#a90e2d,#f13a57);box-shadow:0 7px 22px #ed294833}
+.hero .btn{margin-top:20px}
+.section{max-width:1050px;padding:15px;margin:auto}
+.heading{font-size:18px;border-left:4px solid var(--red);padding-left:11px;margin:12px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card{background:linear-gradient(145deg,#281923,#110e13);border:1px solid #ffffff1c;border-radius:13px;padding:15px;min-height:155px;position:relative;text-align:left;color:white;width:100%}
+.card:active{transform:scale(.98)}
+.card .ico{font-size:30px;margin-bottom:10px}
+.card h3{font-size:14px;margin-bottom:7px}
+.card p{font-size:11px;color:var(--muted);line-height:1.5}
+.card .tag{position:absolute;right:10px;top:11px;color:#ff7b8e;font-size:9px}
+.card .play{display:block;color:#ff7185;font-size:10px;font-weight:bold;margin-top:12px}
+.feature{background:linear-gradient(120deg,#301520,#171019);border:1px solid #8c2c43;border-radius:14px;padding:17px;margin:12px 0}
+.feature h3{font-size:15px;margin-bottom:7px}
+.feature p{font-size:12px;color:#c2b4bf;line-height:1.6}
+.feature button{margin-top:12px}
+.achievement{display:flex;align-items:center;gap:12px;padding:12px;background:#1a141b;border:1px solid #ffffff16;border-radius:10px;margin-bottom:8px}
+.achievement .ico{font-size:25px}
+.achievement p{font-size:11px;color:var(--muted);margin-top:4px}
+.locked{opacity:.45}
+footer{text-align:center;color:#786d78;padding:30px 10px;font-size:10px;letter-spacing:2px}
+#screen{display:none;position:fixed;inset:0;z-index:20;background:#09070a;overflow:auto;padding:14px}
+.box{max-width:570px;margin:18px auto;background:linear-gradient(145deg,#251722,#100d12);border:1px solid #ffffff22;border-radius:16px;padding:19px;min-height:400px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#c3b5c0;margin-bottom:17px}
+.close{background:#291c26;border:1px solid #ffffff30;color:#fff;border-radius:8px;padding:9px 12px}
+.progress{height:5px;background:#3a2631;border-radius:8px;overflow:hidden;margin-bottom:20px}
+.fill{height:100%;width:0;background:var(--red);transition:.25s}
+.gameicon{text-align:center;font-size:48px;margin:10px}
+.gamename{text-align:center;color:#ff7185;font-size:10px;letter-spacing:3px}
+.question{text-align:center;font-size:19px;line-height:1.5;margin:22px 0}
+.hintline{text-align:center;color:#b7aab5;font-size:12px;margin-bottom:14px}
+.answers{display:grid;gap:9px}
+.answer{background:#291d28;border:1px solid #ffffff20;color:#fff;border-radius:9px;text-align:left;padding:14px;font-size:14px}
+.answer.good{border-color:#3bdc98;background:#123126}
+.answer.bad{border-color:#f15a70;background:#391720}
+.answer:disabled{cursor:default}
+.feedback{text-align:center;min-height:22px;margin:15px 0;font-size:13px}
+.hint{background:transparent;border:1px solid #b9445a;color:#ff8799;border-radius:8px;padding:10px 14px;font-size:12px}
+.next{display:none;width:100%;margin-top:12px}
+.result{text-align:center;padding:22px 0}
+.result .big{font-size:60px}
+.result h2{margin:12px 0}
+.result p{font-size:13px;color:#b8aab6;line-height:1.7}
+.points{font-size:36px;color:#ff6179;margin:18px}
+.room{background:radial-gradient(ellipse at center,#50303b,#120d14 72%);border:1px solid #ffffff22;border-radius:12px;padding:20px 10px;text-align:center;min-height:220px}
+.roomtitle{font-size:11px;letter-spacing:3px;color:#ff8293}
+.roomemoji{font-size:60px;margin:20px}
+.roomdesc{font-size:12px;color:#d1c4ce;line-height:1.7}
+.roombuttons{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px}
+.roombuttons button,.tool{background:#291d28;border:1px solid #ffffff25;color:#fff;border-radius:8px;padding:12px 7px;font-size:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">THE <span>UNKNOWN</span></div>
+ <div class="sub">MYSTERY UNIVERSE 2.1</div>
+ <div class="stats">
+  <div class="stat">⭐ LEVEL <b id="level">1</b></div>
+  <div class="stat">🏆 XP <b id="score">0</b></div>
+  <div class="stat">🎮 GAMES <b id="done">0/12</b></div>
+ </div>
+</header>
+
+<section class="hero">
+ <small>THE DARKNESS IS WAITING</small>
+ <h1>ENTER THE<br><span>UNKNOWN</span></h1>
+ <p>12 mystery games. Hidden clues. Brain puzzles. A haunted mansion. Your adventure starts here.</p>
+ <button class="btn" onclick="document.getElementById('missions').scrollIntoView({behavior:'smooth'})">EXPLORE GAMES ↓</button>
+</section>
+
+<section class="section" id="missions">
+ <h2 class="heading">🎮 ALL 12 MYSTERY GAMES</h2>
+ <div class="grid" id="grid"></div>
+ <div class="feature">
+  <h3>🏚️ HAUNTED MANSION EXPLORER</h3>
+  <p>Explore eight rooms, inspect clues, use your flashlight and solve the final door mystery.</p>
+  <button class="btn" onclick="startMansion()">ENTER MANSION →</button>
+ </div>
+ <div class="feature">
+  <h3>👑 FINAL BOSS CHALLENGE</h3>
+  <p>Five difficult riddles. Complete any six missions to unlock the boss.</p>
+  <button class="btn" onclick="startBoss()">CHALLENGE BOSS →</button>
+ </div>
+</section>
+
+<section class="section">
+ <h2 class="heading">🏆 ACHIEVEMENTS</h2>
+ <div id="achievements"></div>
+</section>
+
+<footer>THE UNKNOWN · MYSTERY UNIVERSE 2.1<br><br>EXPLORE THE UNEXPLAINED</footer>
+
+<div id="screen">
+ <div class="box">
+  <div class="top">
+   <span id="round">MISSION</span>
+   <button class="close" onclick="closeGame()">✕ EXIT</button>
+  </div>
+  <div class="progress"><div class="fill" id="fill"></div></div>
+  <div id="quiz">
+   <div class="gameicon" id="icon">🔍</div>
+   <div class="gamename" id="name">MYSTERY</div>
+   <div class="question" id="question"></div>
+   <div class="hintline" id="hintline">Choose the correct answer</div>
+   <div class="answers" id="answers"></div>
+   <div class="feedback" id="feedback"></div>
+   <button class="hint" id="hintBtn" onclick="showHint()">💡 GET A HINT</button>
+   <button class="btn next" id="nextBtn" onclick="nextQuestion()">NEXT →</button>
+  </div>
+  <div class="result" id="result" style="display:none"></div>
+  <div id="mansion" style="display:none">
+   <div class="gamename">THE ABANDONED MANSION</div>
+   <div class="room">
+    <div class="roomtitle" id="roomTitle">ENTRANCE HALL</div>
+    <div class="roomemoji" id="roomEmoji">🏚️</div>
+    <div class="roomdesc" id="roomDesc"></div>
+   </div>
+   <div class="tools">
+    <button class="tool" onclick="toggleFlash()">🔦 FLASHLIGHT <b id="flashState">OFF</b></button>
+    <button class="tool" onclick="toggleSound()">🔊 SOUND <b id="soundState">ON</b></button>
+   </div>
+   <div class="roombuttons" id="roomButtons"></div>
+   <div class="feedback" id="mansionFeedback"></div>
+  </div>
+ </div>
+</div>
